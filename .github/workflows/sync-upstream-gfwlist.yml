@@ -1,0 +1,52 @@
+name: Sync GFWList Files from Upstream
+
+# 每天 15:00 GMT+8（GitHub Actions 的 cron 使用 UTC，即 07:00 UTC）。
+# 仅同步上游自动维护的 4 个 GFWList 文件，不合并上游其他改动。
+on:
+  schedule:
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream-gfwlist
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@v5
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Update GFWList files from upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+          # 上游默认分支实际为 master（不是 main）。
+          git remote add upstream https://github.com/ACL4SSR/ACL4SSR.git
+          git fetch --no-tags upstream master
+
+          # 只取这 4 个文件的上游版本，其他本地改动不受影响。
+          git checkout upstream/master -- \
+            Acl/fullgfwlist.acl \
+            Clash/Providers/ProxyGFWlist.yaml \
+            Clash/Ruleset/ProxyGFWlist.list \
+            Clash/mrs/ProxyGFWlist_domain.mrs
+
+          if git diff --cached --quiet; then
+            echo 'GFWList files already match upstream; nothing to commit.'
+            exit 0
+          fi
+
+          git commit -m "chore: sync GFWList files from upstream $(git rev-parse --short upstream/master)"
+          git push origin HEAD:master
