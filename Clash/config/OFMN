@@ -1,0 +1,800 @@
+# ==========================================
+# 锚点 - 筛选组
+# ==========================================
+FilterHK: &FilterHK "^(?=.*(?<!深)(港|HK|hk|Hong Kong|HongKong|hongkong))(?!(.*(台|本|坡|美))).*$"
+FilterSG: &FilterSG '^(?=.*(?i)(新加坡|坡|狮城|🇸🇬|SG|Sing|Singapore|SIN|XSP)).*$'
+FilterJP: &FilterJP '^(?=.*(?i)(日本|川日|东京|大阪|泉日|埼玉|沪日|深日|[^-]日|🇯🇵|JP|Japan|NRT|HND|KIX|CTS|FUK)).*$'
+FilterKR: &FilterKR '^(?=.*(?i)(韩|韩国|🇰🇷|韓|首尔|南朝鲜|KR|KOR|Korea|South)).*$'
+FilterUS: &FilterUS '^(?=.*(?i)(美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|UWest|UEast|🇺🇸|US|USA|United States|JFK|LAX|ORD|ATL|DFW|SFO|MIA|SEA|IAD)).*$'
+FilterTW: &FilterTW '^(?=.*(?i)(台|新北|彰化|🇼🇸|🇹🇼|TW|Taiwan|tai|TPE|TSA|KHH)).*$'
+FilterGB: &FilterGB '^(?=.*(?i)(英|英国|🇬🇧|UK|United Kingdom|London|伦敦|曼彻斯特|[^-]英|LHR|LGW)).*$'
+FilterNF: &FilterNF '^(?=.*(?i)(NF|奈飞|解锁|Netflix|NETFLIX|Media)).*$'
+FilterMusic: &FilterMusic '^(?=.*(?i)(网易|音乐|解锁|Music|NetEase|Spotify)).*$'
+FilterMedia: &FilterMedia '^(?=.*(?i)(NF|奈飞|解锁|Netflix|Disney|迪士尼|HBO|TVB|动画疯|流媒体|Media)).*$'
+FilterAI: &FilterAI '^(?=.*(?i)(美|日|新|台|韩|英|AI|GPT|Claude|Gemini|OpenAI)).*$'
+FilterManual: &FilterManual '^(?=.*(?i)(港|台|新|日|美|韩|英|HK|TW|SG|JP|US|KR|UK)).*$'
+FilterAll: &FilterAll '^(?!.*(DIRECT|群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|过滤|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author))'
+
+# ==========================================
+# 锚点 - 规则集
+# ==========================================
+DomainMrs: &DomainMrs {type: http, interval: 86400, behavior: domain, format: mrs}
+DomainText: &DomainText {type: http, interval: 86400, behavior: domain, format: text}
+domainYaml: &domainYaml {type: http, interval: 86400, behavior: domain, format: yaml}
+IPcidrMrs: &IPcidrMrs {type: http, interval: 86400, behavior: ipcidr, format: mrs}
+IPcidrText: &IPcidrText {type: http, interval: 86400, behavior: ipcidr, format: text}
+ClassicalText: &ClassicalText {type: http, interval: 86400, behavior: classical, format: text}
+ClassicalYaml: &ClassicalYaml {type: http, interval: 86400, behavior: classical, format: yaml}
+
+# ==========================================
+# 策略组 (合并谷歌/微软Bing + 补齐 user_config_0 分组)
+# ==========================================
+proxy-groups:
+  - name: "🚀 节点选择"
+    type: select
+    proxies:
+      - "♻️ 自动选择"
+      - "🔯 故障转移"
+      - "负载均衡"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇲 美国节点"
+      - "🇰🇷 韩国节点"
+      - "🇬🇧 英国节点"
+      - "Manual"
+      - "DIRECT"
+
+  - name: "Proxies"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "DIRECT"
+
+  - name: "Airport"
+    type: select
+    include-all: true
+    filter: *FilterAll
+
+  - name: "Manual"
+    type: select
+    include-all: true
+    filter: *FilterManual
+    proxies:
+      - "🇺🇲 美国节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇰🇷 韩国节点"
+      - "🇬🇧 英国节点"
+
+  - name: "♻️ 自动选择"
+    type: url-test
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+    include-all: true
+    filter: *FilterAll
+
+  - name: "🔯 故障转移"
+    type: fallback
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+    include-all: true
+    filter: *FilterAll
+
+  - name: "负载均衡"
+    type: load-balance
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+    include-all: true
+    filter: *FilterAll
+
+  - name: "📲 电报消息"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🇸🇬 狮城节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇲 美国节点"
+      - "🇰🇷 韩国节点"
+      - "🇬🇧 英国节点"
+      - "Manual"
+      - "DIRECT"
+
+  - name: "Telegram"
+    type: select
+    proxies:
+      - "📲 电报消息"
+      - "🚀 节点选择"
+      - "DIRECT"
+
+  - name: "💬 Ai平台"
+    type: select
+    include-all: true
+    filter: *FilterAI
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🇺🇲 美国节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "Manual"
+      - "DIRECT"
+
+  - name: "AI"
+    type: select
+    proxies:
+      - "💬 Ai平台"
+      - "Manual"
+      - "🚀 节点选择"
+
+  - name: "Scholar"
+    type: select
+    proxies:
+      - "📢 谷歌"
+      - "🚀 节点选择"
+      - "DIRECT"
+
+  - name: "YouTube"
+    type: select
+    proxies:
+      - "📢 谷歌"
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "DIRECT"
+
+  - name: "Netflix"
+    type: select
+    proxies:
+      - "🎥 奈飞节点"
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "DIRECT"
+
+  - name: "Disney+"
+    type: select
+    include-all: true
+    filter: *FilterMedia
+    proxies:
+      - "🚀 节点选择"
+      - "🇭🇰 香港节点"
+      - "🇸🇬 狮城节点"
+      - "🇺🇲 美国节点"
+      - "DIRECT"
+
+  - name: "TikTok"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "🇯🇵 日本节点"
+      - "🇰🇷 韩国节点"
+      - "🇺🇲 美国节点"
+      - "DIRECT"
+
+  - name: "X/Twitter"
+    type: select
+    proxies:
+      - "📲 电报消息"
+      - "🚀 节点选择"
+      - "DIRECT"
+
+  - name: "📺 巴哈姆特"
+    type: select
+    proxies:
+      - "🇨🇳 台湾节点"
+      - "🚀 节点选择"
+      - "Manual"
+      - "DIRECT"
+
+  - name: "BiliBili"
+    type: select
+    proxies:
+      - "🎯 全球直连"
+      - "🇨🇳 台湾节点"
+      - "🇭🇰 香港节点"
+
+  - name: "GlobalMedia"
+    type: select
+    include-all: true
+    filter: *FilterMedia
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇲 美国节点"
+      - "🇰🇷 韩国节点"
+      - "🇬🇧 英国节点"
+      - "Manual"
+      - "DIRECT"
+
+  - name: "🌏 国内媒体"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇬🇧 英国节点"
+      - "Manual"
+
+  # 谷歌已合并（含 FCM / GoogleCN / Google）
+  - name: "📢 谷歌"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "DIRECT"
+      - "♻️ 自动选择"
+      - "🇺🇲 美国节点"
+      - "🇸🇬 狮城节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇯🇵 日本节点"
+      - "🇰🇷 韩国节点"
+      - "🇬🇧 英国节点"
+      - "Manual"
+
+  # 微软与 Bing 已合并（云盘独立保留）
+  - name: "Ⓜ️ 微软云盘"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "🚀 节点选择"
+      - "🇺🇲 美国节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇰🇷 韩国节点"
+      - "🇬🇧 英国节点"
+      - "Manual"
+
+  - name: "Ⓜ️ 微软服务"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "🚀 节点选择"
+      - "🇺🇲 美国节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇰🇷 韩国节点"
+      - "🇬🇧 英国节点"
+      - "Manual"
+
+  - name: "Apple"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "🚀 节点选择"
+      - "🇺🇲 美国节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇰🇷 韩国节点"
+      - "🇬🇧 英国节点"
+      - "Manual"
+
+  - name: "Speedtest"
+    type: select
+    proxies:
+      - "🎯 全球直连"
+      - "🚀 节点选择"
+      - "DIRECT"
+
+  - name: "Game"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "🚀 节点选择"
+      - "🇺🇲 美国节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇰🇷 韩国节点"
+      - "🇬🇧 英国节点"
+      - "Manual"
+
+  - name: "Spotify"
+    type: select
+    include-all: true
+    filter: *FilterMusic
+    proxies:
+      - "DIRECT"
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+
+  - name: "PT"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "🚀 节点选择"
+      - "Manual"
+
+  - name: "🎯 全球直连"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+
+  - name: "Direct"
+    type: select
+    proxies:
+      - "🎯 全球直连"
+      - "DIRECT"
+
+  - name: "🛑 广告拦截"
+    type: select
+    proxies:
+      - "REJECT"
+      - "DIRECT"
+
+  - name: "🍃 应用净化"
+    type: select
+    proxies:
+      - "REJECT"
+      - "DIRECT"
+
+  - name: "🐟 漏网之鱼"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "DIRECT"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇲 美国节点"
+      - "🇰🇷 韩国节点"
+      - "🇬🇧 英国节点"
+      - "Manual"
+
+  - name: "Final"
+    type: select
+    proxies:
+      - "🐟 漏网之鱼"
+      - "🚀 节点选择"
+      - "DIRECT"
+
+  # 地区自动测速组
+  - name: "🇭🇰 香港节点"
+    type: url-test
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+    include-all: true
+    filter: *FilterHK
+
+  - name: "🇯🇵 日本节点"
+    type: url-test
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+    include-all: true
+    filter: *FilterJP
+
+  - name: "🇺🇲 美国节点"
+    type: url-test
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 150
+    include-all: true
+    filter: *FilterUS
+
+  - name: "🇬🇧 英国节点"
+    type: url-test
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+    include-all: true
+    filter: *FilterGB
+
+  - name: "🇨🇳 台湾节点"
+    type: url-test
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+    include-all: true
+    filter: *FilterTW
+
+  - name: "🇸🇬 狮城节点"
+    type: url-test
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+    include-all: true
+    filter: *FilterSG
+
+  - name: "🇰🇷 韩国节点"
+    type: url-test
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+    include-all: true
+    filter: *FilterKR
+
+  - name: "🎥 奈飞节点"
+    type: select
+    include-all: true
+    filter: *FilterNF
+
+# ==========================================
+# 规则集 (rule-providers)
+# ==========================================
+rule-providers:
+  LocalAreaNetwork:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/LocalAreaNetwork.list
+    path: ./rules/LocalAreaNetwork.list
+  UnBan:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/UnBan.list
+    path: ./rules/UnBan.list
+  Speedtest:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Speedtest/Speedtest.list
+    path: ./rules/Speedtest.list
+  BanAD:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/BanAD.list
+    path: ./rules/BanAD.list
+  BanProgramAD:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/BanProgramAD.list
+    path: ./rules/BanProgramAD.list
+  LocalService:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/LocalService.list
+    path: ./rules/LocalService.list
+  ChinaDNS:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/ChinaDNS.list
+    path: ./rules/ChinaDNS.list
+  NaSDDNS:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/NaSDDNS.list
+    path: ./rules/NaSDDNS.list
+  SteamCN_bm7:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/SteamCN/SteamCN.list
+    path: ./rules/SteamCN_bm7.list
+  Cloudflarecn:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Cloudflarecn/Cloudflarecn.list
+    path: ./rules/Cloudflarecn.list
+  SteamCN:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Ruleset/SteamCN.list
+    path: ./rules/SteamCN.list
+  GameCN:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/GameCN.list
+    path: ./rules/GameCN.list
+
+  # AI 平台
+  AI:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/AI.list
+    path: ./rules/AI.list
+  MuseAI:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/juner922/muse-loon-rules/main/MuseAI.list
+    path: ./rules/MuseAI.list
+  ChatGPT_cutethotw:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/cutethotw/ClashRule/refs/heads/main/Rule/ChatGPT.list
+    path: ./rules/ChatGPT_cutethotw.list
+  OpenAi:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Ruleset/OpenAi.list
+    path: ./rules/OpenAi.list
+  ChatGPT_waltcow:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/waltcow/chatgpt-openclash/refs/heads/main/chatgpt.list
+    path: ./rules/ChatGPT_waltcow.list
+  AiDomain:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/szkane/ClashRuleSet/refs/heads/main/Clash/Ruleset/AiDomain.list
+    path: ./rules/AiDomain.list
+  OpenAI_bm7:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/OpenAI/OpenAI.list
+    path: ./rules/OpenAI_bm7.list
+  Gemini:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Gemini/Gemini.list
+    path: ./rules/Gemini.list
+  Claude:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Claude/Claude.list
+    path: ./rules/Claude.list
+  Copilot:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Copilot/Copilot.list
+    path: ./rules/Copilot.list
+
+  # 电报与社交
+  Telegram:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Telegram.list
+    path: ./rules/Telegram.list
+  Telegram_bm7:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Telegram/Telegram.list
+    path: ./rules/Telegram_bm7.list
+  Whatsapp:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Whatsapp/Whatsapp.list
+    path: ./rules/Whatsapp.list
+  Line:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Line/Line.list
+    path: ./rules/Line.list
+  Twitter:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Twitter/Twitter.list
+    path: ./rules/Twitter.list
+
+  # 微软 / 谷歌 / 苹果
+  Bing:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Bing.list
+    path: ./rules/Bing.list
+  Bing_bm7:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Bing/Bing.list
+    path: ./rules/Bing_bm7.list
+  GoogleFCM:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Ruleset/GoogleFCM.list
+    path: ./rules/GoogleFCM.list
+  GoogleCN:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/GoogleCN.list
+    path: ./rules/GoogleCN.list
+  Github:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Ruleset/Github.list
+    path: ./rules/Github.list
+  OKX:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/OKX/OKX.list
+    path: ./rules/OKX.list
+  GoogleCNProxyIP:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Ruleset/GoogleCNProxyIP.list
+    path: ./rules/GoogleCNProxyIP.list
+  Google_bm7:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Google/Google.list
+    path: ./rules/Google_bm7.list
+  OneDrive:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/OneDrive.list
+    path: ./rules/OneDrive.list
+  Microsoft:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Microsoft.list
+    path: ./rules/Microsoft.list
+  Apple:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Apple/Apple.list
+    path: ./rules/Apple.list
+
+  # 游戏 / 流媒体 / 国内
+  NetEaseMusic:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Ruleset/NetEaseMusic.list
+    path: ./rules/NetEaseMusic.list
+  Epic:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Ruleset/Epic.list
+    path: ./rules/Epic.list
+  Origin:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Ruleset/Origin.list
+    path: ./rules/Origin.list
+  Sony:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Ruleset/Sony.list
+    path: ./rules/Sony.list
+  Steam:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Ruleset/Steam.list
+    path: ./rules/Steam.list
+  Nintendo:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Ruleset/Nintendo.list
+    path: ./rules/Nintendo.list
+  YouTube:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Ruleset/YouTube.list
+    path: ./rules/YouTube.list
+  Netflix:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Ruleset/Netflix.list
+    path: ./rules/Netflix.list
+  Bahamut:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Ruleset/Bahamut.list
+    path: ./rules/Bahamut.list
+  BilibiliHMT:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Ruleset/BilibiliHMT.list
+    path: ./rules/BilibiliHMT.list
+  Bilibili:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Ruleset/Bilibili.list
+    path: ./rules/Bilibili.list
+  ChinaMedia:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/ChinaMedia.list
+    path: ./rules/ChinaMedia.list
+  ProxyMedia:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/ProxyMedia.list
+    path: ./rules/ProxyMedia.list
+  Stream:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Stream.list
+    path: ./rules/Stream.list
+  ProxyGFWlist:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/ProxyGFWlist.list
+    path: ./rules/ProxyGFWlist.list
+  ChinaDomain:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/ChinaDomain.list
+    path: ./rules/ChinaDomain.list
+  ChinaCompanyIp:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/ChinaCompanyIp.list
+    path: ./rules/ChinaCompanyIp.list
+  Download:
+    <<: *ClassicalText
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/narrator-z/ACL4SSR/refs/heads/master/Clash/Download.list
+    path: ./rules/Download.list
+
+  # PT 与 IP 补充 (需补全 url 后启用)
+  PT:
+    <<: *ClassicalText
+    url: ""
+    path: ./rules/PT.list
+  PT-!CN:
+    <<: *ClassicalText
+    url: ""
+    path: ./rules/PT-!CN.list
+  TelegramIP:
+    <<: *IPcidrText
+    url: ""
+    path: ./rules/TelegramIP.list
+  China-Domain:
+    <<: *DomainText
+    url: ""
+    path: ./rules/China-Domain.list
+  ChinaIP:
+    <<: *IPcidrText
+    url: ""
+    path: ./rules/ChinaIP.list
+
+# ==========================================
+# 分流规则 (rules)
+# ==========================================
+rules:
+  # 直连与广告拦截
+  - RULE-SET,LocalAreaNetwork,🎯 全球直连
+  - RULE-SET,UnBan,🎯 全球直连
+  - RULE-SET,Speedtest,Speedtest
+  - RULE-SET,BanAD,🛑 广告拦截
+  - RULE-SET,BanProgramAD,🍃 应用净化
+  - RULE-SET,LocalService,🎯 全球直连
+  - RULE-SET,ChinaDNS,🎯 全球直连
+  - RULE-SET,NaSDDNS,🎯 全球直连
+  - RULE-SET,SteamCN_bm7,🎯 全球直连
+  - RULE-SET,Cloudflarecn,🎯 全球直连
+  - RULE-SET,SteamCN,🎯 全球直连
+  - RULE-SET,GameCN,🎯 全球直连
+
+  # AI 平台
+  - RULE-SET,AI,💬 Ai平台
+  - RULE-SET,MuseAI,💬 Ai平台
+  - RULE-SET,ChatGPT_cutethotw,💬 Ai平台
+  - RULE-SET,OpenAi,💬 Ai平台
+  - RULE-SET,ChatGPT_waltcow,💬 Ai平台
+  - RULE-SET,AiDomain,💬 Ai平台
+  - RULE-SET,OpenAI_bm7,💬 Ai平台
+  - RULE-SET,Gemini,💬 Ai平台
+  - RULE-SET,Claude,💬 Ai平台
+  - RULE-SET,Copilot,💬 Ai平台
+
+  # 电报与社交
+  - RULE-SET,Telegram,📲 电报消息
+  - RULE-SET,Telegram_bm7,📲 电报消息
+  - RULE-SET,Whatsapp,📲 电报消息
+  - RULE-SET,Line,📲 电报消息
+  - RULE-SET,Twitter,X/Twitter
+
+  # 谷歌（已合并）
+  - RULE-SET,GoogleFCM,📢 谷歌
+  - DOMAIN-SUFFIX,xn--ngstr-lra8j.com,📢 谷歌
+  - DOMAIN-SUFFIX,services.googleapis.cn,📢 谷歌
+  - RULE-SET,GoogleCN,📢 谷歌
+  - RULE-SET,Github,📢 谷歌
+  - RULE-SET,OKX,📢 谷歌
+  - RULE-SET,GoogleCNProxyIP,📢 谷歌
+  - RULE-SET,Google_bm7,📢 谷歌
+
+  # 微软与 Bing（已合并，云盘独立）
+  - RULE-SET,Bing,Ⓜ️ 微软服务
+  - RULE-SET,Bing_bm7,Ⓜ️ 微软服务
+  - RULE-SET,OneDrive,Ⓜ️ 微软云盘
+  - RULE-SET,Microsoft,Ⓜ️ 微软服务
+
+  # 苹果与音乐
+  - RULE-SET,Apple,Apple
+  - RULE-SET,NetEaseMusic,Spotify
+
+  # 游戏平台
+  - RULE-SET,Epic,Game
+  - RULE-SET,Origin,Game
+  - RULE-SET,Sony,Game
+  - RULE-SET,Steam,Game
+  - RULE-SET,Nintendo,Game
+
+  # 流媒体
+  - RULE-SET,YouTube,YouTube
+  - RULE-SET,Netflix,Netflix
+  - RULE-SET,Bahamut,📺 巴哈姆特
+  - RULE-SET,BilibiliHMT,BiliBili
+  - RULE-SET,Bilibili,BiliBili
+  - RULE-SET,ChinaMedia,🌏 国内媒体
+  - RULE-SET,ProxyMedia,GlobalMedia
+  - RULE-SET,Stream,GlobalMedia
+
+  # GFW 与直连兜底
+  - RULE-SET,ProxyGFWlist,🚀 节点选择
+  - RULE-SET,ChinaDomain,🎯 全球直连
+  - RULE-SET,ChinaCompanyIp,🎯 全球直连
+  - RULE-SET,Download,🎯 全球直连
+
+  # 广域厂商规则置于专用应用之后
+  - RULE-SET,Google,📢 谷歌
+  - RULE-SET,Apple,Apple
+  - RULE-SET,Microsoft,Ⓜ️ 微软服务
+  - RULE-SET,Speedtest,Direct
+  - RULE-SET,Speedtest,Speedtest
+
+  # PT 站点规则补全
+  - RULE-SET,PT,PT
+  - DOMAIN-SUFFIX,hhanclub.net,PT
+  - DOMAIN-SUFFIX,azusa.wiki,PT
+  - DOMAIN-SUFFIX,discfan.net,PT
+  - DOMAIN-SUFFIX,playletpt.xyz,PT
+  - DOMAIN-SUFFIX,hdsky.my,PT
+  - RULE-SET,PT-!CN,Proxies
+
+  # IP 路由和国内兜底
+  - RULE-SET,TelegramIP,Telegram,no-resolve
+  - RULE-SET,China-Domain,Direct
+  - RULE-SET,ChinaIP,Direct,no-resolve
+
+  # tracker 都走直连
+  - DOMAIN-KEYWORD,tracker,Direct
+  - GEOIP,CN,🎯 全球直连
+  - MATCH,Final
